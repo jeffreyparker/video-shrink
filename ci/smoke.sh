@@ -31,7 +31,7 @@ for node in re.findall(r"<node [^>]*>", sys.stdin.read()):
     shot "missing"
     echo "Never saw: $text. On screen:"
     grep -oE ' text="[^"]+"' <<< "$xml" || true
-    adb logcat -d -t 300 | grep -iE "AndroidRuntime|videoshrink|Transformer" || true
+    adb logcat -b crash -d | tail -60
     return 1
 }
 
