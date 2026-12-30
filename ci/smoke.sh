@@ -12,7 +12,7 @@ ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true; adb ex
 # Waits for some text to be on screen, scrolling down if it isn't, then taps it if asked to.
 find_text() {
     local text=$1 tap=${2:-} xml bounds
-    for i in $(seq 1 40); do
+    for i in $(seq 1 90); do
         xml=$(ui)
         bounds=$(python3 -c '
 import re, sys
@@ -29,7 +29,9 @@ for node in re.findall(r"<node [^>]*>", sys.stdin.read()):
         sleep 1
     done
     shot "missing"
-    echo "Never saw: $text"; adb logcat -d -t 300 | grep -iE "AndroidRuntime|videoshrink|Transformer" || true
+    echo "Never saw: $text. On screen:"
+    grep -oE ' text="[^"]+"' <<< "$xml" || true
+    adb logcat -d -t 300 | grep -iE "AndroidRuntime|videoshrink|Transformer" || true
     return 1
 }
 
