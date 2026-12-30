@@ -112,6 +112,16 @@
 
         <Button android:id="@+id/share" style="@style/Primary" android:text="@string/share" android:visibility="gone" />
 
-        <Button android:id="@+id/save" style="@style/Wide" android:text="@string/save" android:visibility="gone" />
+        <LinearLayout
+            android:id="@+id/view_or_save"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:visibility="gone">
+
+            <Button android:id="@+id/view" style="@style/Wide" android:layout_width="0dp" android:layout_weight="1" android:text="@string/view" />
+
+            <Button android:id="@+id/save" style="@style/Wide" android:layout_width="0dp" android:layout_weight="1" android:text="@string/save" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>
