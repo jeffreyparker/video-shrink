@@ -138,7 +138,7 @@ final class Converter {
 
     /**
      * Constant if the phone can do it. In variable mode, Android 12+ enforces a minimum quality,
-     * which at 480p means about 2 Mbps no matter how little was asked for.
+     * which at 480p means over 1 Mbps no matter how little was asked for.
      */
     static int bitrateMode() {
         int cbr = MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR;

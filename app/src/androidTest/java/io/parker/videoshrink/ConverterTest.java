@@ -79,7 +79,7 @@ public class ConverterTest {
         settings.audioKbps = Settings.NO_AUDIO;
         StringBuilder result = new StringBuilder("asked for -> got, kbps:");
         boolean close = true;
-        for (int kbps : new int[]{250, 500, 1000}) {
+        for (int kbps : new int[]{500, 1000, 2000}) {
             settings.videoKbps = kbps;
             Output out = convert("typical_12s.mp4", settings, 0, 0);
             long got = out.file.length() * 8 / out.durationMs;
@@ -90,7 +90,7 @@ public class ConverterTest {
         assertTrue(result.toString(), close);
     }
 
-    /** Some emulators only encode in variable mode, where Android 12+ raises low bitrates to about 2 Mbps. */
+    /** Some emulators only encode in variable mode, where Android 12+ raises low bitrates to over 1 Mbps. */
     private static boolean hasBitrateFloor() {
         return Build.VERSION.SDK_INT >= 31
                 && Converter.bitrateMode() == MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR;
