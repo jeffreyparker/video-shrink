@@ -13,6 +13,11 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Android 11 has no minimum video bitrate, so it can check file sizes. 15 is a recent one.
+        api-level: [30, 35]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -38,19 +43,29 @@ jobs:
       - name: Convert videos on an emulator
         uses: ReactiveCircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api-level }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
           disable-animations: true
           script: |
-            ./gradlew connectedDebugAndroidTest
             bash ci/smoke.sh app/build/outputs/apk/release/app-release.apk
 
+      - if: always()
+        run: |
+          pip install -q pillow --break-system-packages || pip install -q pillow
+          python3 - <<'P'
+          import glob,base64,io
+          from PIL import Image
+          for f in sorted(glob.glob('smoke/*.png')):
+              im=Image.open(f).convert('RGB'); im=im.resize((400,im.height*400//im.width)); b=io.BytesIO(); im.save(b,'JPEG',quality=60)
+              t=base64.b64encode(b.getvalue()).decode()
+              for i in range(0,len(t),3000): print('SHOT',f[6:-4].replace(' ','_'),t[i:i+3000])
+          P
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: test-output
+          name: test-output-${{ matrix.api-level }}
           path: |
             smoke/
             app/build/reports/

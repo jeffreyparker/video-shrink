@@ -12,7 +12,7 @@ ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true; adb ex
 # Waits for some text to be on screen, scrolling down if it isn't, then taps it if asked to.
 find_text() {
     local text=$1 tap=${2:-} xml bounds
-    for i in $(seq 1 40); do
+    for i in $(seq 1 90); do
         xml=$(ui)
         bounds=$(python3 -c '
 import re, sys
@@ -29,12 +29,14 @@ for node in re.findall(r"<node [^>]*>", sys.stdin.read()):
         sleep 1
     done
     shot "missing"
-    echo "Never saw: $text"; adb logcat -d -t 300 | grep -iE "AndroidRuntime|videoshrink|Transformer" || true
+    echo "Never saw: $text. On screen:"
+    grep -oE ' text="[^"]+"' <<< "$xml" || true
+    adb logcat -d -t 300 | grep -iE "AndroidRuntime|videoshrink|Transformer" || true
     return 1
 }
 
 adb install -r "$1"
-adb push app/src/androidTest/assets/landscape_720p60.mp4 /sdcard/Movies/clip.mp4
+adb push app/src/androidTest/assets/typical_12s.mp4 /sdcard/Movies/clip.mp4
 adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
 id=$(adb shell content query --uri content://media/external/video/media --projection _id --where "\"_display_name='clip.mp4'\"" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
 uri=content://media/external/video/media/$id
@@ -48,7 +50,7 @@ adb shell am force-stop $PKG
 
 # Shared to from another app.
 adb shell am start -W -a android.intent.action.SEND -t video/mp4 --eu android.intent.extra.STREAM "$uri" --grant-read-uri-permission -d "$uri" -n $PKG/.MainActivity
-find_text "0:04"
+find_text "0:12"
 shot 2-loaded
 find_text "Convert" tap
 find_text "Done:"

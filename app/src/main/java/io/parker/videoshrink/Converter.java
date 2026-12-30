@@ -25,6 +25,7 @@ import androidx.media3.transformer.Effects;
 import androidx.media3.transformer.EncoderUtil;
 import androidx.media3.transformer.ExportException;
 import androidx.media3.transformer.ExportResult;
+import androidx.media3.transformer.InAppMp4Muxer;
 import androidx.media3.transformer.ProgressHolder;
 import androidx.media3.transformer.Transformer;
 import androidx.media3.transformer.VideoEncoderSettings;
@@ -109,6 +110,9 @@ final class Converter {
                 .setVideoMimeType(MimeTypes.VIDEO_H264)
                 .setAudioMimeType(MimeTypes.AUDIO_AAC)
                 .setEncoderFactory(new Encoders(context, settings))
+                // By default the file gets about 400 KB of padding so it can be streamed, which is a
+                // lot when the whole thing should be 1 MB.
+                .setMuxerFactory(new InAppMp4Muxer.Factory().setAttemptStreamableOutputEnabled(false))
                 .addListener(new Transformer.Listener() {
                     @Override
                     public void onCompleted(@NonNull Composition c, @NonNull ExportResult result) {
@@ -132,6 +136,18 @@ final class Converter {
         transformer.start(composition, output.getPath());
     }
 
+    /**
+     * Constant if the phone can do it. In variable mode, Android 12+ enforces a minimum quality,
+     * which at 480p means over 1 Mbps no matter how little was asked for.
+     */
+    static int bitrateMode() {
+        int cbr = MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR;
+        for (MediaCodecInfo encoder : EncoderUtil.getSupportedEncoders(MimeTypes.VIDEO_H264)) {
+            if (EncoderUtil.isBitrateModeSupported(encoder, MimeTypes.VIDEO_H264, cbr)) return cbr;
+        }
+        return MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR;
+    }
+
     /** The default encoders with our bitrates, and told the real output frame rate. */
     private static final class Encoders implements Codec.EncoderFactory {
         private final DefaultEncoderFactory delegate;
@@ -152,15 +168,6 @@ final class Converter {
                                     .setBitrate(settings.audioKbps * 1000)
                                     .build())
                     .build();
-        }
-
-        /** Constant if possible. In variable mode, encoders can go several times over a low bitrate. */
-        private static int bitrateMode() {
-            int cbr = MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR;
-            for (MediaCodecInfo encoder : EncoderUtil.getSupportedEncoders(MimeTypes.VIDEO_H264)) {
-                if (EncoderUtil.isBitrateModeSupported(encoder, MimeTypes.VIDEO_H264, cbr)) return cbr;
-            }
-            return MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR;
         }
 
         @Override
