@@ -4,11 +4,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeFalse;
 
 import android.content.Context;
+import android.media.MediaCodecInfo;
 import android.media.MediaExtractor;
 import android.media.MediaFormat;
 import android.net.Uri;
+import android.os.Build;
 
 import androidx.media3.common.util.UnstableApi;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -40,7 +43,7 @@ public class ConverterTest {
         assertEquals(4000, out.durationMs, 150);
         assertTrue("has sound", out.hasAudio);
         // 4 s at 564 kbps is 282 KB. Rate control is loose on a clip this short.
-        assertTrue("size " + out.file.length(), out.file.length() < 450_000);
+        if (!hasBitrateFloor()) assertTrue("size " + out.file.length(), out.file.length() < 450_000);
     }
 
     @Test
@@ -73,6 +76,7 @@ public class ConverterTest {
 
     @Test
     public void bitrateSettingControlsSize() throws Exception {
+        assumeFalse(hasBitrateFloor());
         Settings settings = new Settings();
         settings.audioKbps = Settings.NO_AUDIO;
         long[] sizes = new long[2];
@@ -84,6 +88,12 @@ public class ConverterTest {
         String result = "500 kbps: " + sizes[0] + ", 1500 kbps: " + sizes[1];
         assertTrue(result, sizes[0] < 400_000);
         assertTrue(result, sizes[1] > 2 * sizes[0]);
+    }
+
+    /** Emulators only encode in variable mode, where Android 12+ raises low bitrates to about 2 Mbps. */
+    private static boolean hasBitrateFloor() {
+        return Build.VERSION.SDK_INT >= 31
+                && Converter.bitrateMode() == MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR;
     }
 
     private Output convert(String asset, Settings settings, long cutStart, long cutEnd) throws Exception {

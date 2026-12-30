@@ -22,6 +22,7 @@ import androidx.media3.transformer.DefaultEncoderFactory;
 import androidx.media3.transformer.EditedMediaItem;
 import androidx.media3.transformer.EditedMediaItemSequence;
 import androidx.media3.transformer.Effects;
+import androidx.media3.transformer.EncoderUtil;
 import androidx.media3.transformer.ExportException;
 import androidx.media3.transformer.ExportResult;
 import androidx.media3.transformer.ProgressHolder;
@@ -131,6 +132,18 @@ final class Converter {
         transformer.start(composition, output.getPath());
     }
 
+    /**
+     * Constant if the phone can do it. In variable mode, Android 12+ enforces a minimum quality,
+     * which at 480p means about 2 Mbps no matter how little was asked for.
+     */
+    static int bitrateMode() {
+        int cbr = MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR;
+        for (MediaCodecInfo encoder : EncoderUtil.getSupportedEncoders(MimeTypes.VIDEO_H264)) {
+            if (EncoderUtil.isBitrateModeSupported(encoder, MimeTypes.VIDEO_H264, cbr)) return cbr;
+        }
+        return MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR;
+    }
+
     /** The default encoders with our bitrates, and told the real output frame rate. */
     private static final class Encoders implements Codec.EncoderFactory {
         private final DefaultEncoderFactory delegate;
@@ -141,8 +154,7 @@ final class Converter {
             delegate = new DefaultEncoderFactory.Builder(context)
                     .setRequestedVideoEncoderSettings(new VideoEncoderSettings.Builder()
                             .setBitrate(settings.videoKbps * 1000)
-                            // In variable mode, encoders went several times over a low bitrate.
-                            .setBitrateMode(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)
+                            .setBitrateMode(bitrateMode())
                             // Fewer keyframes than the default of one a second: better at low bitrates.
                             .setiFrameIntervalSeconds(3)
                             .build())
