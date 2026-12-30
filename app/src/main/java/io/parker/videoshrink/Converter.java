@@ -1,6 +1,7 @@
 package io.parker.videoshrink;
 
 import android.content.Context;
+import android.media.MediaCodecInfo;
 import android.media.metrics.LogSessionId;
 import android.os.Build;
 
@@ -140,6 +141,8 @@ final class Converter {
             delegate = new DefaultEncoderFactory.Builder(context)
                     .setRequestedVideoEncoderSettings(new VideoEncoderSettings.Builder()
                             .setBitrate(settings.videoKbps * 1000)
+                            // In variable mode, encoders went several times over a low bitrate.
+                            .setBitrateMode(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)
                             // Fewer keyframes than the default of one a second: better at low bitrates.
                             .setiFrameIntervalSeconds(3)
                             .build())

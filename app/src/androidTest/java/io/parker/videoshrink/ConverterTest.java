@@ -71,6 +71,21 @@ public class ConverterTest {
         assertFalse(out.hasAudio);
     }
 
+    @Test
+    public void bitrateSettingControlsSize() throws Exception {
+        Settings settings = new Settings();
+        settings.audioKbps = Settings.NO_AUDIO;
+        long[] sizes = new long[2];
+        int[] kbps = {500, 1500};
+        for (int i = 0; i < 2; i++) {
+            settings.videoKbps = kbps[i];
+            sizes[i] = convert("landscape_720p60.mp4", settings, 0, 0).file.length();
+        }
+        String result = "500 kbps: " + sizes[0] + ", 1500 kbps: " + sizes[1];
+        assertTrue(result, sizes[0] < 400_000);
+        assertTrue(result, sizes[1] > 2 * sizes[0]);
+    }
+
     private Output convert(String asset, Settings settings, long cutStart, long cutEnd) throws Exception {
         File input = new File(context.getCacheDir(), asset);
         try (InputStream in = InstrumentationRegistry.getInstrumentation().getContext().getAssets().open(asset)) {
