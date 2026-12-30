@@ -20,6 +20,8 @@
     <string name="convert">Convert</string>
     <string name="cancel">Cancel</string>
     <string name="share">Share</string>
+    <string name="view">View</string>
+    <string name="no_player">No app on this phone can play videos.</string>
     <string name="save">Save to gallery</string>
     <string name="saved">Saved to Movies/Video Shrink</string>
     <string name="save_failed">Couldn\'t save: %s</string>

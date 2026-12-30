@@ -6,9 +6,9 @@ Share a video to it (or pick one), trim the ends if you like, and tap **Convert*
 
 ## Features
 
-- **Works from the share sheet.** Share a video to **Shrink video**, convert it, then share the result on.
+- **Works from the share sheet.** Share a video to **Shrink video**, convert it, view the result, then share it on.
 - **Small by default.** 480p at 24 fps, 500 kbps video and 64 kbps audio: roughly 1 MB for 15 seconds.
-- **Your defaults.** Change the resolution, frame rate, video bitrate or audio for one video, or tap **Save as defaults** to keep the change.
+- **Your defaults.** Change the resolution, frame rate, video bitrate or audio for one video, or tap **Save as defaults** to keep the change. Changing the resolution or frame rate also picks a video bitrate to suit, which you can override.
 - **Simple trimming.** Cut a number of seconds from the start, the end or both.
 - **Handles phone video.** Portrait clips stay portrait, HDR is converted to normal colour, and small videos are never enlarged.
 - **Private.** Everything happens on the phone. No ads, no tracking and no internet access.

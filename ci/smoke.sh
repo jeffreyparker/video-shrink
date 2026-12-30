@@ -61,4 +61,13 @@ adb pull "/sdcard/Movies/Video Shrink/" smoke/saved
 find_text "Share" tap
 sleep 4
 shot 4-share
+adb shell input keyevent BACK
+sleep 2
+find_text "View" tap
+sleep 6
+shot 5-view
+if adb logcat -b crash -d | grep -q "Process: $PKG"; then
+    adb logcat -b crash -d | tail -60
+    exit 1
+fi
 ls -l smoke/saved

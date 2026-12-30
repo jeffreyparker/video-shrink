@@ -7,6 +7,8 @@ import android.content.SharedPreferences;
 final class Settings {
     static final int NO_AUDIO = 0;
     static final int KEEP_FPS = 0;
+    /** The video bitrates on offer. */
+    static final int[] VIDEO_KBPS = {150, 250, 350, 500, 750, 1000, 1500, 2500, 5000};
 
     /** Length of the shorter side in pixels, so 480 means 480p in either orientation. */
     int shortSide = 480;
@@ -35,8 +37,18 @@ final class Settings {
                 .apply();
     }
 
-    long estimateBytes(long durationMs) {
-        return (videoKbps + audioKbps) * durationMs / 8;
+    long estimateBytes(long durationMs, boolean hasAudio) {
+        return (videoKbps + (hasAudio ? audioKbps : 0)) * durationMs / 8;
+    }
+
+    /** A video bitrate that suits the resolution and frame rate, from {@link #VIDEO_KBPS}. */
+    int suggestedVideoKbps() {
+        // Positions in VIDEO_KBPS, for 24 fps.
+        int i = shortSide <= 240 ? 1 : shortSide <= 360 ? 2 : shortSide <= 480 ? 3 : shortSide <= 720 ? 5 : 6;
+        if (fps == KEEP_FPS || fps > 24) i++;
+        else if (fps <= 12) i -= 2;
+        else if (fps < 24) i--;
+        return VIDEO_KBPS[Math.max(0, i)];
     }
 
     private static SharedPreferences prefs(Context context) {

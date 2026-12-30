@@ -1,6 +1,7 @@
 package io.parker.videoshrink;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -48,7 +49,6 @@ public class MainActivity extends Activity {
     private static final int PICK = 1;
     private static final int[] RESOLUTIONS = {240, 360, 480, 720, 1080};
     private static final int[] FPS = {12, 15, 24, 30, Settings.KEEP_FPS};
-    private static final int[] VIDEO_KBPS = {150, 250, 350, 500, 750, 1000, 1500, 2500, 5000};
     private static final int[] AUDIO_KBPS = {Settings.NO_AUDIO, 32, 64, 96, 128};
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
     private ProgressBar progress;
     private Button convert;
     private View share;
+    private View view;
     private View save;
 
     @Override
@@ -72,21 +73,35 @@ public class MainActivity extends Activity {
         super.onCreate(saved);
         setContentView(R.layout.activity_main);
         settings = Settings.load(this);
+        int[] unsaved = saved == null ? null : saved.getIntArray("settings");
+        if (unsaved != null) {
+            settings.shortSide = unsaved[0];
+            settings.fps = unsaved[1];
+            settings.videoKbps = unsaved[2];
+            settings.audioKbps = unsaved[3];
+        }
         trimStart = findViewById(R.id.trim_start);
         trimEnd = findViewById(R.id.trim_end);
         status = findViewById(R.id.status);
         progress = findViewById(R.id.progress);
         convert = findViewById(R.id.convert);
         share = findViewById(R.id.share);
+        view = findViewById(R.id.view);
         save = findViewById(R.id.save);
 
         setUpTrim(trimStart, R.id.trim_start_less, R.id.trim_start_more);
         setUpTrim(trimEnd, R.id.trim_end_less, R.id.trim_end_more);
         setUpChoice(R.id.resolution, RESOLUTIONS, settings.shortSide, v -> v + "p",
-                v -> settings.shortSide = v);
+                v -> {
+                    settings.shortSide = v;
+                    suggestBitrate();
+                });
         setUpChoice(R.id.fps, FPS, settings.fps, v -> v == Settings.KEEP_FPS ? "Same as source" : v + " fps",
-                v -> settings.fps = v);
-        setUpChoice(R.id.video_bitrate, VIDEO_KBPS, settings.videoKbps, v -> v + " kbps",
+                v -> {
+                    settings.fps = v;
+                    suggestBitrate();
+                });
+        setUpChoice(R.id.video_bitrate, Settings.VIDEO_KBPS, settings.videoKbps, v -> v + " kbps",
                 v -> settings.videoKbps = v);
         setUpChoice(R.id.audio_bitrate, AUDIO_KBPS, settings.audioKbps,
                 v -> v == Settings.NO_AUDIO ? "No sound" : v + " kbps", v -> settings.audioKbps = v);
@@ -101,6 +116,7 @@ public class MainActivity extends Activity {
             else cancel();
         });
         share.setOnClickListener(v -> share());
+        view.setOnClickListener(v -> view());
         save.setOnClickListener(v -> saveToGallery());
 
         refresh();
@@ -109,6 +125,13 @@ public class MainActivity extends Activity {
             Uri uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
             if (uri != null) load(uri);
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putIntArray("settings", new int[]{
+                settings.shortSide, settings.fps, settings.videoKbps, settings.audioKbps});
     }
 
     @Override
@@ -222,6 +245,16 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** Keeps the bitrate in step with the resolution and frame rate. It can still be changed after. */
+    private void suggestBitrate() {
+        settings.videoKbps = settings.suggestedVideoKbps();
+        for (int i = 0; i < Settings.VIDEO_KBPS.length; i++) {
+            if (Settings.VIDEO_KBPS[i] == settings.videoKbps) {
+                ((Spinner) findViewById(R.id.video_bitrate)).setSelection(i);
+            }
+        }
+    }
+
     /** An option changed, so a finished conversion no longer matches the screen. */
     private void changed() {
         if (converter != null) return;
@@ -240,7 +273,7 @@ public class MainActivity extends Activity {
         convert.setEnabled(busy || ready);
         convert.setVisibility(result == null ? View.VISIBLE : View.GONE);
         share.setVisibility(result == null ? View.GONE : View.VISIBLE);
-        save.setVisibility(result == null ? View.GONE : View.VISIBLE);
+        findViewById(R.id.view_or_save).setVisibility(result == null ? View.GONE : View.VISIBLE);
         save.setEnabled(true);
         progress.setVisibility(busy ? View.VISIBLE : View.GONE);
         for (int id : new int[]{R.id.pick, R.id.trim_start, R.id.trim_start_less, R.id.trim_start_more,
@@ -252,7 +285,8 @@ public class MainActivity extends Activity {
         if (result != null) {
             status.setText(getString(R.string.done, size(source.bytes), size(result.length())));
         } else if (ready) {
-            status.setText(getString(R.string.estimate, time(keptMs()), size(settings.estimateBytes(keptMs()))));
+            status.setText(getString(R.string.estimate, time(keptMs()),
+                    size(settings.estimateBytes(keptMs(), source.hasAudio))));
         } else {
             status.setText(source == null ? "" : getString(R.string.nothing_left));
         }
@@ -323,8 +357,23 @@ public class MainActivity extends Activity {
 
     // Results
 
+    private Uri resultUri() {
+        return FileProvider.getUriForFile(this, getPackageName() + ".files", result);
+    }
+
+    /** Plays the result in the phone's own video player. */
+    private void view() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(resultUri(), "video/mp4")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+        } catch (ActivityNotFoundException e) {
+            toast(getString(R.string.no_player));
+        }
+    }
+
     private void share() {
-        Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", result);
+        Uri uri = resultUri();
         Intent send = new Intent(Intent.ACTION_SEND)
                 .setType("video/mp4")
                 .putExtra(Intent.EXTRA_STREAM, uri)
