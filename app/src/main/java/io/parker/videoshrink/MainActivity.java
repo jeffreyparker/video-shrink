@@ -198,7 +198,7 @@ public class MainActivity extends Activity {
 
     private void setUpChoice(int id, int[] values, int current, IntFunction<String> label, IntConsumer set) {
         Spinner spinner = findViewById(id);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.choice);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         int selected = 0;
         for (int i = 0; i < values.length; i++) {
