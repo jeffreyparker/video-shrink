@@ -25,6 +25,7 @@ import androidx.media3.transformer.Effects;
 import androidx.media3.transformer.EncoderUtil;
 import androidx.media3.transformer.ExportException;
 import androidx.media3.transformer.ExportResult;
+import androidx.media3.transformer.InAppMp4Muxer;
 import androidx.media3.transformer.ProgressHolder;
 import androidx.media3.transformer.Transformer;
 import androidx.media3.transformer.VideoEncoderSettings;
@@ -109,6 +110,9 @@ final class Converter {
                 .setVideoMimeType(MimeTypes.VIDEO_H264)
                 .setAudioMimeType(MimeTypes.AUDIO_AAC)
                 .setEncoderFactory(new Encoders(context, settings))
+                // By default the file gets about 400 KB of padding so it can be streamed, which is a
+                // lot when the whole thing should be 1 MB.
+                .setMuxerFactory(new InAppMp4Muxer.Factory().setAttemptStreamableOutputEnabled(false))
                 .addListener(new Transformer.Listener() {
                     @Override
                     public void onCompleted(@NonNull Composition c, @NonNull ExportResult result) {
