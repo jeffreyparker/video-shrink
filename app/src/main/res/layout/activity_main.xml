@@ -62,22 +62,22 @@
 
             <LinearLayout style="@style/Row">
                 <TextView style="@style/RowLabel" android:text="@string/resolution" />
-                <Spinner android:id="@+id/resolution" android:layout_width="wrap_content" android:layout_height="48dp" android:contentDescription="@string/resolution" />
+                <Spinner android:gravity="end|center_vertical" android:id="@+id/resolution" android:layout_width="wrap_content" android:layout_height="48dp" android:contentDescription="@string/resolution" />
             </LinearLayout>
 
             <LinearLayout style="@style/Row">
                 <TextView style="@style/RowLabel" android:text="@string/fps" />
-                <Spinner android:id="@+id/fps" android:layout_width="wrap_content" android:layout_height="48dp" android:contentDescription="@string/fps" />
+                <Spinner android:gravity="end|center_vertical" android:id="@+id/fps" android:layout_width="wrap_content" android:layout_height="48dp" android:contentDescription="@string/fps" />
             </LinearLayout>
 
             <LinearLayout style="@style/Row">
                 <TextView style="@style/RowLabel" android:text="@string/video_bitrate" />
-                <Spinner android:id="@+id/video_bitrate" android:layout_width="wrap_content" android:layout_height="48dp" android:contentDescription="@string/video_bitrate" />
+                <Spinner android:gravity="end|center_vertical" android:id="@+id/video_bitrate" android:layout_width="wrap_content" android:layout_height="48dp" android:contentDescription="@string/video_bitrate" />
             </LinearLayout>
 
             <LinearLayout style="@style/Row">
                 <TextView style="@style/RowLabel" android:text="@string/audio_bitrate" />
-                <Spinner android:id="@+id/audio_bitrate" android:layout_width="wrap_content" android:layout_height="48dp" android:contentDescription="@string/audio_bitrate" />
+                <Spinner android:gravity="end|center_vertical" android:id="@+id/audio_bitrate" android:layout_width="wrap_content" android:layout_height="48dp" android:contentDescription="@string/audio_bitrate" />
             </LinearLayout>
 
             <Button android:id="@+id/save_defaults" style="@android:style/Widget.DeviceDefault.Button.Borderless.Colored" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end" android:text="@string/save_defaults" />
