@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Video Shrink</string>
+    <string name="share_label">Shrink video</string>
+    <string name="pick">Pick a video</string>
+    <string name="pick_other">Pick a different video</string>
+    <string name="none_picked">Pick a video, or share one here from another app.</string>
+    <string name="trim_title">Trim (seconds)</string>
+    <string name="trim_start">Cut from start</string>
+    <string name="trim_end">Cut from end</string>
+    <string name="less">−</string>
+    <string name="more">+</string>
+    <string name="settings_title">Output</string>
+    <string name="resolution">Resolution</string>
+    <string name="fps">Frame rate</string>
+    <string name="video_bitrate">Video bitrate</string>
+    <string name="audio_bitrate">Audio</string>
+    <string name="save_defaults">Save as defaults</string>
+    <string name="defaults_saved">Defaults saved</string>
+    <string name="convert">Convert</string>
+    <string name="cancel">Cancel</string>
+    <string name="share">Share</string>
+    <string name="save">Save to gallery</string>
+    <string name="saved">Saved to Movies/Video Shrink</string>
+    <string name="save_failed">Couldn\'t save: %s</string>
+    <string name="cant_open">Couldn\'t open that video.</string>
+    <string name="nothing_left">Nothing left after trimming.</string>
+    <string name="source_info">%1$s · %2$s · %3$s</string>
+    <string name="estimate">Keeps %1$s · about %2$s</string>
+    <string name="converting">Converting… %d%%</string>
+    <string name="done">Done: %1$s → %2$s</string>
+    <string name="failed">Conversion failed: %s</string>
+</resources>

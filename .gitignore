@@ -1,0 +1,9 @@
+.gradle/
+.idea/
+.kotlin/
+build/
+local.properties
+*.apk
+
+# Signing key: back this up separately. Updates only install over the app if signed with the same key.
+*.keystore

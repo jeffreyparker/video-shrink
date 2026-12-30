@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icon_background">#3949AB</color>
+    <color name="accent">#3949AB</color>
+    <color name="background">#FAFAFC</color>
+    <bool name="light_bars">true</bool>
+</resources>

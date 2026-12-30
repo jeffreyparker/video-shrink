@@ -1,0 +1,48 @@
+name: Release
+
+# Run from the Actions tab with a new version number. Obtainium picks up the release.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, such as 1.1
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERSION_NAME: ${{ inputs.version }}
+      # Goes up on every run, which Android needs for updates.
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Check the version and signing key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          [[ "$VERSION_NAME" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "::error::Version should look like 1.1"; exit 1; }
+          [ -n "$SIGNING_KEY" ] || { echo "::error::Add the SIGNING_KEY secret first (see README)"; exit 1; }
+          base64 -d <<< "$SIGNING_KEY" > "$RUNNER_TEMP/release.keystore"
+          echo "SIGNING_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+
+      - run: ./gradlew assembleRelease
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="Video-Shrink-$VERSION_NAME.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$apk"
+          gh release create "v$VERSION_NAME" "$apk" --target "$GITHUB_SHA" --title "Video Shrink $VERSION_NAME" --generate-notes
