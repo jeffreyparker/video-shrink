@@ -66,6 +66,12 @@ sleep 2
 find_text "View" tap
 sleep 6
 shot 5-view
+front=$(adb shell dumpsys activity activities | grep -m1 ResumedActivity || true)
+echo "View opened: $front"
+if [ -z "$front" ] || grep -q "$PKG/" <<< "$front"; then
+    echo "View didn't open a player"
+    exit 1
+fi
 if adb logcat -b crash -d | grep -q "Process: $PKG"; then
     adb logcat -b crash -d | tail -60
     exit 1
