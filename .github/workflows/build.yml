@@ -27,7 +27,7 @@ jobs:
             -alias videoshrink -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Test"
           echo "SIGNING_KEYSTORE=$RUNNER_TEMP/test.keystore" >> "$GITHUB_ENV"
 
-      - run: ./gradlew lintRelease assembleRelease assembleDebugAndroidTest
+      - run: ./gradlew --continue lintRelease assembleRelease assembleDebugAndroidTest
 
       - name: Let the emulator use KVM
         run: |
