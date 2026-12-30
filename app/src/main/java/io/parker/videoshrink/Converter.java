@@ -22,6 +22,7 @@ import androidx.media3.transformer.DefaultEncoderFactory;
 import androidx.media3.transformer.EditedMediaItem;
 import androidx.media3.transformer.EditedMediaItemSequence;
 import androidx.media3.transformer.Effects;
+import androidx.media3.transformer.EncoderUtil;
 import androidx.media3.transformer.ExportException;
 import androidx.media3.transformer.ExportResult;
 import androidx.media3.transformer.ProgressHolder;
@@ -141,8 +142,7 @@ final class Converter {
             delegate = new DefaultEncoderFactory.Builder(context)
                     .setRequestedVideoEncoderSettings(new VideoEncoderSettings.Builder()
                             .setBitrate(settings.videoKbps * 1000)
-                            // In variable mode, encoders went several times over a low bitrate.
-                            .setBitrateMode(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)
+                            .setBitrateMode(bitrateMode())
                             // Fewer keyframes than the default of one a second: better at low bitrates.
                             .setiFrameIntervalSeconds(3)
                             .build())
@@ -152,6 +152,15 @@ final class Converter {
                                     .setBitrate(settings.audioKbps * 1000)
                                     .build())
                     .build();
+        }
+
+        /** Constant if possible. In variable mode, encoders can go several times over a low bitrate. */
+        private static int bitrateMode() {
+            int cbr = MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR;
+            for (MediaCodecInfo encoder : EncoderUtil.getSupportedEncoders(MimeTypes.VIDEO_H264)) {
+                if (EncoderUtil.isBitrateModeSupported(encoder, MimeTypes.VIDEO_H264, cbr)) return cbr;
+            }
+            return MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR;
         }
 
         @Override

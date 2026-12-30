@@ -72,6 +72,28 @@ public class ConverterTest {
     }
 
     @Test
+    public void diagnose() throws Exception {
+        StringBuilder b = new StringBuilder();
+        for (android.media.MediaCodecInfo i : new android.media.MediaCodecList(android.media.MediaCodecList.ALL_CODECS).getCodecInfos()) {
+            if (!i.isEncoder()) continue;
+            for (String t : i.getSupportedTypes()) if (t.equals("video/avc")) {
+                android.media.MediaCodecInfo.EncoderCapabilities c = i.getCapabilitiesForType(t).getEncoderCapabilities();
+                b.append(i.getName()).append(" cq/vbr/cbr/cbrfd ");
+                for (int m = 0; m < 4; m++) b.append(c.isBitrateModeSupported(m));
+                b.append(i.getCapabilitiesForType(t).getVideoCapabilities().getBitrateRange()).append("; ");
+            }
+        }
+        Settings settings = new Settings();
+        settings.audioKbps = 0;
+        for (int side : new int[]{240, 480}) for (int k : new int[]{150, 500, 1500, 5000}) {
+            settings.shortSide = side;
+            settings.videoKbps = k;
+            b.append(side + "p@" + k + "=" + convert("landscape_720p60.mp4", settings, 0, 0).file.length() * 8 / 4000 + " ");
+        }
+        throw new AssertionError(b.toString());
+    }
+
+    @Test
     public void bitrateSettingControlsSize() throws Exception {
         Settings settings = new Settings();
         settings.audioKbps = Settings.NO_AUDIO;
